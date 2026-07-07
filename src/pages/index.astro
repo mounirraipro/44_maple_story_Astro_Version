@@ -1,0 +1,266 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { articles } from "@/data/articles";
+import { externalGames } from "@/data/externalGames";
+import { mainGame } from "@/data/mainGame";
+import { siteConfig } from "@/data/siteConfig";
+
+const recentPosts = articles.slice(0, 3);
+const homeBentoGames = externalGames.slice(0, 8).map((game) => ({
+  href: `/games/${game.slug}/`,
+  title: game.title,
+  shortTitle: game.shortTitle,
+  category: game.category,
+  thumbnail: game.thumbnail,
+  accentClass: game.accentClass,
+}));
+const homeBentoLeft = homeBentoGames.slice(0, 4);
+const homeBentoRight = homeBentoGames.slice(4, 8);
+
+const faqItems = [
+  ["What is Maple Story?", "Maple Story is a browser game site built around a Playgama fantasy RPG source and a related Playgama adventure games library."],
+  ["Why does the main iframe use MiniMight: Fantasy RPG?", "The old Maple Story repo used a non-Playgama iframe, so this build uses MiniMight: Fantasy RPG as the closest validated Playgama-hosted fantasy RPG match."],
+  ["Is the game free?", "Yes. You can open the game in the browser with no download and no account."],
+  ["Are the related games from Playgama?", "Yes. Every related game card links to a local game page that loads a Playgama-hosted or Playgama export URL."],
+];
+
+const homeStructuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    name: mainGame.title,
+    alternateName: [mainGame.playgamaTitle, "Maple Story Online"],
+    url: `${siteConfig.siteUrl}/`,
+    image: new URL(siteConfig.defaultOgImage, siteConfig.siteUrl).href,
+    description: siteConfig.description,
+    applicationCategory: "Game",
+    gamePlatform: ["Web browser", "Desktop", "Mobile", "Tablet"],
+    genre: ["Fantasy RPG", "Adventure", "Monster battle", "Casual RPG"],
+    operatingSystem: "Any modern browser",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.publisherName,
+      url: siteConfig.siteUrl,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map(([question, answer]) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: answer,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout title={siteConfig.name} description={siteConfig.description} structuredData={homeStructuredData}>
+  <section class="hero-play">
+    <div class="home-game-lobby">
+      <div class="game-bento-grid game-bento-grid-side" aria-label="Related Playgama games">
+        {homeBentoLeft.map((game, index) => (
+          <a class:list={["game-bento-card", game.accentClass, { "game-bento-card-featured": index === 0 }]} href={game.href}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div>
+              <span>{game.category}</span>
+              <strong>{game.shortTitle}</strong>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div class="hero-game">
+        <iframe src="/game/index.html" title={`Play ${mainGame.title}`} loading="eager" allow="autoplay; fullscreen *" allowfullscreen></iframe>
+      </div>
+      <div class="game-bento-grid game-bento-grid-side" aria-label="More related Playgama games">
+        {homeBentoRight.map((game, index) => (
+          <a class:list={["game-bento-card", game.accentClass, { "game-bento-card-featured": index === 0 }]} href={game.href}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div>
+              <span>{game.category}</span>
+              <strong>{game.shortTitle}</strong>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-copy-main">
+        <p class="eyebrow">Instant fantasy RPG play</p>
+        <h1>{siteConfig.name}</h1>
+        <p>{siteConfig.description}</p>
+        <a class="text-link hero-note" href="/how-to-play/">Learn the RPG basics</a>
+      </div>
+      <div class="hero-play-panel">
+        <div class="hero-panel-top">
+          <span>Playgama source</span>
+          <strong>{mainGame.playgamaTitle}</strong>
+        </div>
+        <div class="hero-actions">
+          <a class="primary-action" href="/play/"><span class="play-triangle"></span>Play Full Screen</a>
+          <a class="secondary-action" href="/games/">More Games</a>
+        </div>
+        <dl class="stat-row">
+          <div><dt>{externalGames.length}</dt><dd>Related games</dd></div>
+          <div><dt>RPG</dt><dd>Main theme</dd></div>
+          <div><dt>{articles.length}</dt><dd>Guides</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-search-intent">
+    <div class="home-section-head split-head">
+      <div>
+        <p class="eyebrow">Game guide</p>
+        <h2>Build your party, read each monster floor, and upgrade before pressure stacks up.</h2>
+      </div>
+      <p>Maple Story style RPG sessions reward players who scan threats early, protect the team, and spend upgrades where they solve the next fight.</p>
+    </div>
+    <div class="process-strip">
+      <article>
+        <span>Free</span>
+        <h3>Browser play</h3>
+        <p>Open <a href="/play/">Maple Story</a> and start from the embedded Playgama frame with no installer or account.</p>
+      </article>
+      <article>
+        <span>Party</span>
+        <h3>Read the team</h3>
+        <p>Notice which hero is under pressure before the floor becomes difficult to recover.</p>
+      </article>
+      <article>
+        <span>Upgrade</span>
+        <h3>Spend cleanly</h3>
+        <p>Choose upgrades that help the next fight instead of scattering progress across every option.</p>
+      </article>
+      <article>
+        <span>Explore</span>
+        <h3>Play related games</h3>
+        <p>Use the <a href="/games/">games library</a> for more Playgama fantasy, dungeon, monster, and adventure challenges.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="home-section home-authority">
+    <div class="authority-panel">
+      <div class="home-section-head">
+        <p class="eyebrow">Game source</p>
+        <h3>Playgama-powered fantasy RPG action.</h3>
+        <p>
+          The playable frame uses a Playgama export URL. The old Maple Story reference repo used a non-Playgama iframe, so it was not copied into this Astro build.
+        </p>
+      </div>
+      <div class="authority-links" aria-label="External game references">
+        <a href={mainGame.playgamaUrl} target="_blank" rel="noopener noreferrer">
+          <span>Playgama</span>
+          <strong>{mainGame.playgamaTitle}</strong>
+          <small>Open the source game page on Playgama.</small>
+        </a>
+        <a href="https://en.wikipedia.org/wiki/Role-playing_video_game" target="_blank" rel="noopener noreferrer">
+          <span>Wikipedia</span>
+          <strong>RPG background</strong>
+          <small>Background on party growth, quests, and progression loops.</small>
+        </a>
+        <a href="https://www.youtube.com/results?search_query=fantasy+rpg+browser+gameplay" target="_blank" rel="noopener noreferrer">
+          <span>YouTube</span>
+          <strong>Gameplay videos</strong>
+          <small>Watch fantasy RPG and browser adventure examples.</small>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-process">
+    <div class="home-section-head split-head">
+      <div>
+        <p class="eyebrow">How it works</p>
+        <h3>Short fights. Steady progress.</h3>
+      </div>
+      <p>Four habits make fantasy RPG browser sessions more consistent.</p>
+    </div>
+    <div class="process-strip">
+      <article><span>01</span><h3>Scan</h3><p>Identify the enemy wave before acting.</p></article>
+      <article><span>02</span><h3>Protect</h3><p>Keep the party alive when pressure spikes.</p></article>
+      <article><span>03</span><h3>Upgrade</h3><p>Spend rewards on the next real blocker.</p></article>
+      <article><span>04</span><h3>Retry</h3><p>Use each restart to fix one fight problem.</p></article>
+    </div>
+  </section>
+
+  <section class="home-section home-blog">
+    <div class="blog-editorial">
+      <div class="home-section-head">
+        <p class="eyebrow">From the blog</p>
+        <h3>Better Maple Story sessions.</h3>
+        <p>Short reads for party planning, related games, and safe browser play.</p>
+        <a class="text-link" href="/blog/">Browse all articles</a>
+      </div>
+      <div class="blog-board">
+        <a class="editorial-card editorial-card-featured" href={`/blog/${recentPosts[0].slug}/`}>
+          <span>{recentPosts[0].category}</span>
+          <h3>{recentPosts[0].title}</h3>
+          <p>{recentPosts[0].description}</p>
+          <small>{recentPosts[0].readTime}</small>
+        </a>
+        <div class="article-rail">
+          {recentPosts.slice(1).map((post) => (
+            <a class="editorial-card editorial-card-row" href={`/blog/${post.slug}/`}>
+              <span>{post.category}</span>
+              <h3>{post.title}</h3>
+              <small>{post.readTime}</small>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-faq">
+    <div class="faq-layout">
+      <div class="faq-cardlet">
+        <p class="eyebrow">FAQ</p>
+        <h3>Quick answers.</h3>
+        <p>Need the short version before playing?</p>
+      </div>
+      <div class="faq-list" data-faq-list>
+        {faqItems.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-cta">
+    <div>
+      <p class="eyebrow">Ready?</p>
+      <h3>Open the fantasy RPG.</h3>
+    </div>
+    <a class="primary-action" href="/play/"><span class="play-triangle"></span>Play Maple Story</a>
+  </section>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll("[data-faq-list]").forEach((list) => {
+        list.querySelectorAll("details").forEach((item) => {
+          item.addEventListener("toggle", () => {
+            if (!item.open) return;
+            list.querySelectorAll("details[open]").forEach((other) => {
+              if (other !== item) other.open = false;
+            });
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

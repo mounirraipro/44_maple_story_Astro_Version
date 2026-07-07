@@ -1,0 +1,153 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { externalGames } from "@/data/externalGames";
+import { mainGame } from "@/data/mainGame";
+import { siteConfig } from "@/data/siteConfig";
+
+const relatedCards = externalGames.slice(0, 8).map((game) => ({
+  href: `/games/${game.slug}/`,
+  title: game.title,
+  shortTitle: game.shortTitle,
+  category: game.category,
+  thumbnail: game.thumbnail,
+  accentClass: game.accentClass,
+}));
+const leftCards = relatedCards.slice(0, 4);
+const rightCards = relatedCards.slice(4, 8);
+
+const playSteps = [
+  ["1", "Load", "Open the Playgama frame and switch to fullscreen if you want a larger view."],
+  ["2", "Plan", "Read the next monster floor before spending upgrades or rushing into combat."],
+  ["3", "Retry", "Use each failed attempt to remember one better target order or upgrade choice."],
+];
+
+const tips = [
+  "Check the party before each fight.",
+  "Upgrade one weakness at a time.",
+  "Clear enemies that create pressure first.",
+  "Use related games to practice fantasy, monster, and merge-game habits.",
+];
+---
+
+<BaseLayout
+  title={`Play ${siteConfig.name} Online`}
+  description={`Play ${siteConfig.name} online free in your browser with a Playgama fantasy RPG, fullscreen mode, and related Playgama adventure games.`}
+>
+  <section class="play-stage" id="top">
+    <div class="play-stage-bg" aria-hidden="true"></div>
+    <div class="embedded-game-layout play-related-layout">
+      <div class="game-bento-grid game-bento-grid-side" aria-label="Related Playgama games">
+        {leftCards.map((game, index) => (
+          <a class:list={["game-bento-card", game.accentClass, { "game-bento-card-featured": index === 0 }]} href={game.href}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div>
+              <span>{game.category}</span>
+              <strong>{game.shortTitle}</strong>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="play-shell" data-game-shell>
+        <iframe src="/game/index.html" title={`${mainGame.title} game`} allow="autoplay; fullscreen *" allowfullscreen></iframe>
+        <div class="play-float-controls">
+          <button type="button" data-share-game aria-label="Share game">
+            <span>Share</span>
+          </button>
+          <button type="button" data-fullscreen-game aria-label="Fullscreen game">
+            <span>Fullscreen</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="game-bento-grid game-bento-grid-side" aria-label="More related Playgama games">
+        {rightCards.map((game, index) => (
+          <a class:list={["game-bento-card", game.accentClass, { "game-bento-card-featured": index === 0 }]} href={game.href}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div>
+              <span>{game.category}</span>
+              <strong>{game.shortTitle}</strong>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="play-info-section">
+    <div class="play-info-head">
+      <p class="eyebrow">Play online</p>
+      <h1>{siteConfig.name} in your browser.</h1>
+      <p>{mainGame.sourceNote}</p>
+    </div>
+    <div class="play-step-grid">
+      {playSteps.map(([number, title, text]) => (
+        <article>
+          <span>{number}</span>
+          <strong>{title}</strong>
+          <p>{text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="play-info-section play-split-section">
+    <div>
+      <p class="eyebrow">Related games</p>
+      <p class="play-panel-title">More Playgama fantasy, monster, dungeon, and adventure picks.</p>
+      <div class="play-category-pills">
+        {externalGames.slice(0, 6).map((game) => <a class={game.accentClass} href={`/games/${game.slug}/`}>{game.shortTitle}</a>)}
+      </div>
+    </div>
+    <div class="play-tip-panel">
+      <p class="eyebrow">Tips</p>
+      <ul>
+        {tips.map((tip) => <li>{tip}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="play-info-section seo-copy-section" aria-labelledby="play-page-guide">
+    <div class="section-head">
+      <h2 id="play-page-guide">Play guide.</h2>
+    </div>
+    <div class="seo-copy-grid">
+      <article class="seo-copy-card seo-copy-wide">
+        <h3>What makes Maple Story style RPGs work</h3>
+        <p>Fantasy RPGs work because the objective is easy to understand: build a party, clear the next threat, and keep growing stronger. The challenge comes from knowing which enemy or upgrade matters first.</p>
+      </article>
+      <article class="seo-copy-card">
+        <h3>How to start a cleaner run</h3>
+        <p>Pause for one second, check the party state, and choose the fight priority before spending resources.</p>
+      </article>
+      <article class="seo-copy-card">
+        <h3>Best sessions</h3>
+        <p>Use short sessions when practicing. A few focused attempts help you remember enemy waves, upgrade timing, and safer recovery decisions.</p>
+      </article>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const shell = document.querySelector("[data-game-shell]");
+      const iframe = shell?.querySelector("iframe");
+      const fullscreen = document.querySelector("[data-fullscreen-game]");
+      const share = document.querySelector("[data-share-game]");
+      fullscreen?.addEventListener("click", async () => {
+        const active = document.fullscreenElement;
+        if (active) {
+          await document.exitFullscreen?.();
+          return;
+        }
+        await (iframe?.requestFullscreen?.() ?? shell?.requestFullscreen?.());
+      });
+      share?.addEventListener("click", async () => {
+        const data = { title: "Maple Story", text: "Play Maple Story online.", url: location.href };
+        try {
+          if (navigator.share) await navigator.share(data);
+          else await navigator.clipboard?.writeText(location.href);
+        } catch {}
+      });
+    })();
+  </script>
+</BaseLayout>
